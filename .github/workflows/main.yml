@@ -1,0 +1,24 @@
+name: Render Remotion Video
+on: [workflow_dispatch]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unzip and Render
+        run: |
+          unzip -q fight-remotion-project.zip -d project
+          cd project
+          if [ ! -f package.json ]; then cd *; fi
+          npm install
+          npx remotion render GojoVsLuffyShort out/gojo-vs-luffy.mp4 --codec=h264
+          cp out/gojo-vs-luffy.mp4 $GITHUB_WORKSPACE/gojo-vs-luffy.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: gojo-vs-luffy.mp4
+          
